@@ -1,0 +1,743 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passbook - Virtual Banking System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 30px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            font-size: 28px;
+        }
+
+        .header > div:last-child {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-header {
+            min-width: 110px;
+            height: 42px;
+            padding: 10px 15px;
+            border: 2px solid white;
+            background: rgba(255,255,255,.2);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-header:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .passbook-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+        }
+
+        .balance-card .amount {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .transactions-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        .transactions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .transaction-item {
+            background: white;
+            padding: 18px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,.05);
+            gap: 12px;
+        }
+
+        .transaction-item.deposit {
+            border-left-color: #43e97b;
+        }
+
+        .transaction-item.withdrawal {
+            border-left-color: #f5576c;
+        }
+
+        .transaction-item.transfer {
+            border-left-color: #4facfe;
+        }
+
+        .transaction-info {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            min-width: 0;
+        }
+
+        .transaction-icon {
+            width: 45px;
+            height: 45px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .deposit .transaction-icon {
+            background: #d4f8e8;
+        }
+
+        .withdrawal .transaction-icon {
+            background: #fde0e5;
+        }
+
+        .transfer .transaction-icon {
+            background: #d4e7ff;
+        }
+
+        .transaction-details .type {
+            font-weight: 600;
+            color: #333;
+            overflow-wrap: anywhere;
+        }
+
+        .transaction-details .date {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .transaction-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .transaction-amount {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .deposit .transaction-amount {
+            color: #159653;
+        }
+
+        .withdrawal .transaction-amount {
+            color: #e04455;
+        }
+
+        .transfer .transaction-amount {
+            color: #267fc5;
+        }
+
+        .balance-display {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .pagination {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .pagination button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .message {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.error {
+            background: #ffe5e5;
+            color: #b42332;
+        }
+
+        .message.info {
+            background: #e7f0ff;
+            color: #2457a7;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #888;
+        }
+
+        @media(max-width: 600px) {
+            .header {
+                padding: 20px;
+            }
+
+            .content {
+                padding: 20px 15px;
+            }
+
+            .passbook-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .balance-card {
+                width: 100%;
+            }
+
+            .transactions-section {
+                padding: 15px;
+            }
+
+            .transaction-item {
+                padding: 12px;
+            }
+
+            .transaction-info {
+                gap: 8px;
+            }
+
+            .transaction-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 18px;
+            }
+
+            .transaction-amount {
+                font-size: 13px;
+            }
+
+            .btn-header {
+                min-width: auto;
+                padding: 8px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <div class="header-left">
+            <h1>VBS</h1>
+            <p>Virtual Banking System</p>
+        </div>
+
+        <div>
+            <a id="dashLink" class="btn-header">← Dashboard</a>
+            <button class="btn-header" onclick="logout()">Logout</button>
+        </div>
+
+    </div>
+
+    <div class="content">
+
+        <div class="passbook-header">
+
+            <h2>Your Passbook</h2>
+
+            <div class="balance-card">
+                <p>Current Balance</p>
+                <div class="amount" id="currentBalance">₹0.00</div>
+            </div>
+
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <div class="transactions-section">
+
+            <h3 style="margin-bottom:20px;">Transaction History</h3>
+
+            <div id="transactionsList" class="transactions-list">
+                <div class="empty">Loading transactions...</div>
+            </div>
+
+            <div id="paginationControls" class="pagination"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    const API_URL = "http://localhost:8081";
+
+    let userId;
+    let role;
+
+    let transactions = [];
+
+    let currentPage = 1;
+
+    const itemsPerPage = 10;
+
+
+    // GET CUSTOMER ID FROM URL
+
+    function getUserIdFromURL() {
+
+        const params = new URLSearchParams(window.location.search);
+
+        userId = params.get("id");
+
+        role = params.get("role") || "customer";
+
+        if (!userId || !/^\d+$/.test(userId)) {
+
+            alert("Customer ID missing. Please login again.");
+
+            window.location.href = "login.html";
+
+            return false;
+        }
+
+        document.getElementById("dashLink").href =
+            `dashboard.html?id=${encodeURIComponent(userId)}&role=${encodeURIComponent(role)}`;
+
+        return true;
+    }
+
+
+    // CURRENCY FORMATTER
+
+    function formatMoney(amount) {
+
+        const value = Number(amount);
+
+        if (!Number.isFinite(value)) {
+            return "₹0.00";
+        }
+
+        return new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: "INR",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(value);
+    }
+
+
+    // SAFE HTML
+
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+
+    }
+
+
+    // SHOW MESSAGE
+
+    function showMessage(message, type = "error") {
+
+        const box = document.getElementById("message");
+
+        box.textContent = message;
+
+        box.className = `message show ${type}`;
+    }
+
+
+    // LOAD CURRENT BALANCE FROM USERCONTROLLER
+
+    async function loadBalance() {
+
+        const response = await fetch(
+            `${API_URL}/get-details/${encodeURIComponent(userId)}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load customer balance. HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (data.balance === undefined || data.balance === null) {
+            throw new Error("Balance is missing from customer details response.");
+        }
+
+        document.getElementById("currentBalance").textContent =
+            formatMoney(data.balance);
+
+    }
+
+
+    // LOAD TRANSACTIONS FROM TRANSACTIONCONTROLLER
+
+    async function loadTransactions() {
+
+        const response = await fetch(
+            `${API_URL}/passbook/${encodeURIComponent(userId)}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load transactions. HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+            throw new Error("Invalid transaction response from server.");
+        }
+
+        transactions = data;
+
+        currentPage = 1;
+
+        render();
+
+    }
+
+
+    // LOAD COMPLETE PASSBOOK
+
+    async function loadPassbook() {
+
+        try {
+
+            await loadBalance();
+
+            await loadTransactions();
+
+        } catch (error) {
+
+            console.error("Passbook Error:", error);
+
+            showMessage(error.message + ". Check your Spring Boot server and API URLs.");
+
+            document.getElementById("transactionsList").innerHTML =
+                `<div class="empty">Unable to load transaction history.</div>`;
+
+        }
+
+    }
+
+
+    // IDENTIFY TRANSACTION CATEGORY
+
+    function getCategory(transaction) {
+
+        const description =
+            String(transaction.description || "").toLowerCase();
+
+        if (description.includes("deposit")) {
+            return "deposit";
+        }
+
+        if (description.includes("withdraw")) {
+            return "withdrawal";
+        }
+
+        return "transfer";
+    }
+
+
+    // IDENTIFY TRANSACTION SIGN USING BACKEND TYPE
+
+    function getSign(transaction) {
+
+        const type = String(transaction.type || "").toUpperCase();
+
+        if (type === "CREDIT") {
+            return "+";
+        }
+
+        if (type === "DEBIT") {
+            return "-";
+        }
+
+        // Fallback for old records without type
+
+        const description =
+            String(transaction.description || "").toLowerCase();
+
+        if (
+            description.includes("deposit") ||
+            description.includes("received") ||
+            description.includes("receive from")
+        ) {
+            return "+";
+        }
+
+        return "-";
+    }
+
+
+    // IDENTIFY TRANSACTION EMOJI
+
+    function getIcon(category, transaction) {
+
+        if (category === "deposit") return "💰";
+
+        if (category === "withdrawal") return "🏧";
+
+        if (getSign(transaction) === "+") return "📥";
+
+        return "📤";
+    }
+
+
+    // SORT TRANSACTIONS
+
+    function sortTransactions() {
+
+        return [...transactions].sort((a, b) => {
+
+            const dateA = new Date(a.date).getTime() || 0;
+
+            const dateB = new Date(b.date).getTime() || 0;
+
+            if (dateA !== dateB) {
+                return dateB - dateA;
+            }
+
+            return Number(b.id || 0) - Number(a.id || 0);
+
+        });
+
+    }
+
+
+    // DISPLAY TRANSACTIONS
+
+    function render() {
+
+        const list = document.getElementById("transactionsList");
+
+        const pagination =
+            document.getElementById("paginationControls");
+
+        const sorted = sortTransactions();
+
+        const totalPages = Math.ceil(sorted.length / itemsPerPage);
+
+        if (transactions.length === 0) {
+
+            list.innerHTML = `
+                <div class="empty">
+                    <h3>📭 No Transactions Found</h3>
+                    <p>Your transaction history is currently empty.</p>
+                </div>
+            `;
+
+            pagination.innerHTML = "";
+
+            return;
+        }
+
+        if (currentPage > totalPages) {
+            currentPage = totalPages;
+        }
+
+        const start = (currentPage - 1) * itemsPerPage;
+
+        const slice = sorted.slice(start, start + itemsPerPage);
+
+        list.innerHTML = slice.map(t => {
+
+            const category = getCategory(t);
+
+            const sign = getSign(t);
+
+            const icon = getIcon(category, t);
+
+            const amount = Number(t.amount);
+
+            const balance = Number(t.currBalance);
+
+            const date = t.date
+                ? new Date(t.date).toLocaleString("en-IN")
+                : "Date unavailable";
+
+            return `
+                <div class="transaction-item ${category}">
+
+                    <div class="transaction-info">
+
+                        <div class="transaction-icon">
+                            ${icon}
+                        </div>
+
+                        <div class="transaction-details">
+
+                            <div class="type">
+                                ${escapeHTML(t.description)}
+                            </div>
+
+                            <div class="date">
+                                ${escapeHTML(date)}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="transaction-right">
+
+                        <div class="transaction-amount">
+                            ${sign}${formatMoney(amount)}
+                        </div>
+
+                        <div class="balance-display">
+                            Balance: ${formatMoney(balance)}
+                        </div>
+
+                    </div>
+
+                </div>
+            `;
+
+        }).join("");
+
+
+        // PAGINATION
+
+        pagination.innerHTML = "";
+
+        for (let i = 1; i <= totalPages; i++) {
+
+            const button = document.createElement("button");
+
+            button.textContent = i;
+
+            if (i === currentPage) {
+                button.classList.add("active");
+            }
+
+            button.onclick = () => go(i);
+
+            pagination.appendChild(button);
+
+        }
+
+    }
+
+
+    // CHANGE PAGE
+
+    function go(page) {
+
+        currentPage = page;
+
+        render();
+
+    }
+
+
+    // LOGOUT
+
+    function logout() {
+
+        window.location.href = "home.html";
+
+    }
+
+
+    // INITIAL LOAD
+
+    window.onload = () => {
+
+        if (getUserIdFromURL()) {
+            loadPassbook();
+        }
+
+    };
+
+</script>
+
+</body>
+</html>
+```
